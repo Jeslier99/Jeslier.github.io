@@ -1,1 +1,178 @@
-app
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto Maestro - Construcción Camagüey</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Calculadora profesional de presupuestos para construcción en Camagüey, Cuba">
+    <meta name="theme-color" content="#004E89">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Presupuesto">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Install Banner -->
+    <div id="installBanner" class="install-banner">
+        <span>📱 ¡Instala esta app en tu teléfono!</span>
+        <button class="install-btn" id="installBtn">Instalar</button>
+        <button class="close-banner" id="closeBanner">&times;</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Presupuesto Maestro</h1>
+            <div class="subtitle">Construcción Camagüey 2026</div>
+        </header>
+
+        <div class="info-bar">
+            <div class="info-item">
+                <span class="info-label">📍 Ubicación</span>
+                <span class="info-value">Camagüey, Cuba</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">💰 Moneda</span>
+                <span class="info-value">Pesos Cubanos (CUP)</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">📅 Validez</span>
+                <span class="info-value">15-30 días</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('calculator')">
+                📊 Calculadora
+            </button>
+            <button class="tab-btn" onclick="showTab('saved')">
+                💾 Guardados (<span id="savedCount">0</span>)
+            </button>
+            <button class="tab-btn" onclick="showTab('history')">
+                📜 Historial
+            </button>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculatorTab" class="tab-content active">
+            <div class="main-content">
+                <aside class="sidebar">
+                    <button class="category-btn active" data-category="preliminares">
+                        Preliminares y Movimiento
+                    </button>
+                    <button class="category-btn" data-category="albanileria">
+                        Albañilería Estructural
+                    </button>
+                    <button class="category-btn" data-category="revestimientos">
+                        Revestimientos
+                    </button>
+                    <button class="category-btn" data-category="pisos">
+                        Pisos y Enchapes
+                    </button>
+                    <button class="category-btn" data-category="cocina">
+                        Cocina y Mesetas
+                    </button>
+                    <button class="category-btn" data-category="instalaciones">
+                        Instalaciones
+                    </button>
+                    <button class="category-btn" data-category="notas">
+                        📋 Notas Importantes
+                    </button>
+                </aside>
+
+                <div class="content-area" id="contentArea">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+
+            <div class="total-panel">
+                <div>
+                    <div class="total-label">Total Estimado</div>
+                    <div class="total-range">
+                        <span id="totalMin">0</span> - <span id="totalMax">0</span> CUP
+                    </div>
+                </div>
+                <div class="total-amount">
+                    <span id="totalAvg">0</span> CUP
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="resetForm()">Limpiar</button>
+                    <button class="btn btn-secondary" onclick="saveCurrentBudget()">💾 Guardar</button>
+                    <button class="btn btn-primary" onclick="showSummary()">Ver Resumen</button>
+                    <button class="btn btn-primary" onclick="exportBudget()">Exportar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Budgets Tab -->
+        <div id="savedTab" class="tab-content">
+            <div class="saved-header">
+                <h2 class="section-title">Presupuestos Guardados</h2>
+                <button class="btn btn-secondary" onclick="loadSavedBudgets()">🔄 Actualizar</button>
+            </div>
+            <div id="savedList" class="saved-list">
+                <!-- Saved budgets will be loaded here -->
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="historyTab" class="tab-content">
+            <div class="saved-header">
+                <h2 class="section-title">Historial de Presupuestos</h2>
+                <button class="btn btn-secondary" onclick="loadHistory()">🔄 Actualizar</button>
+                <button class="btn btn-danger" onclick="clearHistory()">🗑️ Limpiar Todo</button>
+            </div>
+            <div id="historyList" class="history-list">
+                <!-- History will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('summaryModal')">&times;</span>
+            <h2 class="modal-header">Resumen del Presupuesto</h2>
+            <div id="summaryContent"></div>
+        </div>
+    </div>
+
+    <div id="saveModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('saveModal')">&times;</span>
+            <h2 class="modal-header">Guardar Presupuesto</h2>
+            <div class="save-form">
+                <label for="budgetName">Nombre del Presupuesto:</label>
+                <input type="text" id="budgetName" placeholder="Ej: Casa de Juan Pérez" class="form-input">
+                
+                <label for="budgetClient">Cliente (opcional):</label>
+                <input type="text" id="budgetClient" placeholder="Ej: Juan Pérez" class="form-input">
+                
+                <label for="budgetNotes">Notas (opcional):</label>
+                <textarea id="budgetNotes" placeholder="Notas adicionales..." class="form-textarea"></textarea>
+                
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeModal('saveModal')">Cancelar</button>
+                    <button class="btn btn-primary" onclick="confirmSaveBudget()">💾 Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
